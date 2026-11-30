@@ -45,14 +45,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @sujoo/site build
       - name: Deploy to Vercel
-        shell: bash # pipefail, so a failed deploy can't pass through jq as green
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        # pnpm dlx, not npx: npm refuses to run in a repo whose devEngines pins pnpm.
         run: |
           mkdir -p .vercel/output
           cp -r apps/site/dist .vercel/output/static
           echo '{"version":3}' > .vercel/output/config.json
-          url=$(npx --yes vercel@56.5.0 deploy --prebuilt --prod --token "$VERCEL_TOKEN" | jq -r .deployment.url)
-          echo "Deployed $url (public at the project's production domain)" >> "$GITHUB_STEP_SUMMARY"
+          pnpm dlx vercel@56.5.0 deploy --prebuilt --prod --token "$VERCEL_TOKEN"
