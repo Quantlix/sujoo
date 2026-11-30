@@ -1,0 +1,81 @@
+---
+interface Props {
+  bearing: number;
+  label: string;
+}
+
+const { bearing, label } = Astro.props;
+const rad = (d: number) => ((d - 90) * Math.PI) / 180;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const ticks = Array.from({ length: 72 }, (_, i) => {
+  const a = rad(i * 5);
+  const inner = i % 18 === 0 ? 70 : i % 2 === 0 ? 76 : 79;
+  return [100 + 84 * Math.cos(a), 100 + 84 * Math.sin(a), 100 + inner * Math.cos(a), 100 + inner * Math.sin(a)].map(r1);
+});
+---
+
+<svg class="compass" viewBox="0 0 200 200" role="img" aria-label={label} data-anim="compass">
+  <circle class="rim" cx="100" cy="100" r="92"></circle>
+  <g class="ticks">
+    {ticks.map(([x1, y1, x2, y2]) => (
+      <line x1={x1} y1={y1} x2={x2} y2={y2} />
+    ))}
+  </g>
+  <text x="100" y="40">
+    N
+  </text>
+  <text x="164" y="105">
+    E
+  </text>
+  <text x="100" y="170">
+    S
+  </text>
+  <text x="36" y="105">
+    W
+  </text>
+  {/* Drawn pointing north and turned to the bearing, so scripts/motion.ts can swing it from north. */}
+  <g class="needle" transform={`rotate(${bearing} 100 100)`}>
+    <line x1="100" y1="100" x2="100" y2="38"></line>
+    <circle class="dot" cx="100" cy="38" r="6"></circle>
+  </g>
+  <circle class="dot" cx="100" cy="100" r="5"></circle>
+</svg>
+
+<style>
+  .compass {
+    display: block;
+    inline-size: min(220px, 100%);
+    margin-block: auto 0;
+    margin-inline: auto;
+  }
+
+  .rim {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    opacity: 0.35;
+  }
+
+  .ticks {
+    stroke: currentColor;
+    stroke-width: 1.2;
+    opacity: 0.5;
+  }
+
+  text {
+    fill: currentColor;
+    font: 600 13px var(--font-body);
+    text-anchor: middle;
+    opacity: 0.7;
+  }
+
+  .needle line {
+    stroke: var(--sun);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .dot {
+    fill: var(--sun);
+  }
+</style>

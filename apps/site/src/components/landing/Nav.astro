@@ -1,0 +1,227 @@
+---
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import Sheet from '../Sheet.astro';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const t = messages(Astro.props.locale).nav;
+const links = [
+  ['#features', t.features],
+  ['#platforms', t.platforms],
+  ['#story', t.story],
+  ['#community', t.community],
+] as const;
+---
+
+<header class="nav gutter">
+  <div class="container bar on-sky">
+    <a class="brand" href="#main">
+      <Logo />
+      Sujoo
+    </a>
+    <nav class="links" aria-label={t.label}>
+      {links.map(([href, text]) => (
+        <a href={href}>{text}</a>
+      ))}
+    </nav>
+    <div class="actions">
+      <button
+        class="btn btn-m btn-icon tool theme"
+        type="button"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label={t.theme}
+      >
+        <Icon name="sun" class="i-sun" />
+        <Icon name="moon" class="i-moon" />
+      </button>
+      <a class="btn btn-m btn-primary cta" href="#platforms">
+        {t.cta}
+      </a>
+      <button
+        class="btn btn-m btn-icon tool menu"
+        type="button"
+        commandfor="site-menu"
+        command="show-modal"
+        aria-label={t.menu}
+      >
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<Sheet id="site-menu" label={t.menuTitle}>
+  <div class="sheet-head">
+    <span class="brand">
+      <Logo size={24} />
+      Sujoo
+    </span>
+    <button
+      class="btn btn-m btn-icon btn-tonal"
+      type="button"
+      commandfor="site-menu"
+      command="close"
+      aria-label={t.close}
+    >
+      <Icon name="close" />
+    </button>
+  </div>
+  <nav class="sheet-links" aria-label={t.label}>
+    {links.map(([href, text]) => (
+      <a href={href}>
+        {text}
+        <Icon name="arrow" />
+      </a>
+    ))}
+  </nav>
+  <a class="btn btn-xl btn-primary btn-block" href="#platforms">
+    {t.cta}
+  </a>
+</Sheet>
+
+<style>
+  .nav {
+    position: sticky;
+    inset-block-start: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    padding-block: 14px;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 8px;
+    padding-inline-start: 18px;
+    border: 1px solid color-mix(in srgb, var(--on-sky) 12%, transparent);
+    border-radius: var(--r-control);
+    background: color-mix(in srgb, var(--sky-1) 84%, transparent);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: var(--display-weight) 1.35rem/1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .bar .brand :global(.logo) {
+    color: var(--sun);
+  }
+
+  .links {
+    display: flex;
+    gap: 4px;
+  }
+
+  .links a {
+    padding: 10px 16px;
+    border-radius: var(--r-control);
+    color: color-mix(in srgb, var(--on-sky) 78%, transparent);
+    font-weight: 500;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .links a:hover {
+    background: color-mix(in srgb, var(--on-sky) 10%, transparent);
+    color: var(--on-sky);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .tool {
+    background: color-mix(in srgb, var(--on-sky) 10%, transparent);
+    color: var(--on-sky);
+  }
+
+  .tool:hover {
+    background: color-mix(in srgb, var(--on-sky) 18%, transparent);
+  }
+
+  .menu {
+    display: none;
+  }
+
+  /* The theme switch: the sun turns into the moon. It stays invisible until scripts/theme.ts can serve it. */
+  .theme {
+    position: relative;
+  }
+
+  .theme:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .theme :global(.ic) {
+    position: absolute;
+    inline-size: 20px;
+    block-size: 20px;
+    transition:
+      transform var(--dur-slow) var(--ease-out),
+      opacity var(--dur) var(--ease);
+  }
+
+  .theme :global(.i-sun) {
+    opacity: calc(1 - var(--night));
+    transform: rotate(calc(var(--night) * 90deg)) scale(calc(1 - var(--night) * 0.5));
+  }
+
+  .theme :global(.i-moon) {
+    opacity: var(--night);
+    transform: rotate(calc(var(--night) * 90deg - 90deg)) scale(calc(0.5 + var(--night) * 0.5));
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sheet-head :global(.logo) {
+    color: var(--accent-ink);
+  }
+
+  .sheet-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 4px;
+    border-block-end: 1px solid var(--line);
+    font: 600 1.25rem var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .sheet-links :global(.ic) {
+    color: var(--ink-2);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .sheet-links a:hover :global(.ic) {
+    transform: translateX(calc(4px * var(--dir)));
+  }
+
+  @media (max-width: 760px) {
+    .links,
+    .cta {
+      display: none;
+    }
+
+    .menu {
+      display: inline-flex;
+    }
+  }
+</style>

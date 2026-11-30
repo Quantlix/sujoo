@@ -1,0 +1,279 @@
+---
+// The sun's path across the day with the prayer times on it. Colours come from --arc-* custom properties so the
+// same drawing works on the sky (defaults) and on light surfaces (the parent overrides them).
+// With `live`, scripts/dial.ts moves the sun and the moon; without it the drawing stays at the example time.
+import { SAMPLE_DAY } from '../../lib/sample-day';
+import { at, CX, HY, RX, RY, RY_NIGHT } from '../../lib/sky';
+import { messages } from '../../i18n';
+
+interface Props {
+  id: string; // unique per page, for gradient ids
+  locale: string;
+  labels?: boolean;
+  ring?: boolean;
+  live?: 'clock' | 'scroll'; // what moves the bodies: the visitor's clock, or the page scroll
+  label?: string; // accessible name; decorative when absent
+  class?: string;
+}
+
+const { id, locale, labels = true, ring = true, live, label, class: className } = Astro.props;
+const t = messages(locale);
+
+const rad = (d: number) => (d * Math.PI) / 180;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+const [sunX, sunY] = at(SAMPLE_DAY.sunArc);
+const [ghostX, ghostY] = at(SAMPLE_DAY.sunArc + 180);
+
+const ticks = ring
+  ? Array.from({ length: 120 }, (_, i) => {
+      const a = rad(i * 3);
+      const outer = i % 10 === 0 ? 322 : 311;
+      return [CX + 300 * Math.cos(a), HY + 300 * Math.sin(a), CX + outer * Math.cos(a), HY + outer * Math.sin(a)].map(
+        r1,
+      );
+    })
+  : [];
+
+// deterministic star field, so builds are reproducible
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 70 }, () => [
+  r1(rnd() * 800),
+  r1(rnd() * 330),
+  r1(0.5 + rnd() * 1.3),
+  r1(0.2 + rnd() * 0.7),
+]);
+
+const marks = SAMPLE_DAY.prayers.map((p) => {
+  const [x, y] = at(p.arc);
+  const side = Math.cos(rad(p.arc));
+  const anchor = side < -0.8 ? 'start' : side > 0.8 ? 'end' : 'middle';
+  const lx = anchor === 'start' ? x + 6 : anchor === 'end' ? x - 6 : x;
+  const ly = Math.sin(rad(p.arc)) < 0 ? y + 32 : y - 26; // clear of a body resting on the mark
+  return { ...p, name: t.prayers[p.key], x, y, lx, ly, anchor };
+});
+---
+
+<svg
+  class:list={['arc', className]}
+  viewBox="0 0 800 500"
+  data-live={live}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <defs>
+    <radialGradient id={`${id}-sun`}>
+      <stop offset="0.35" class="sun-stop" stop-opacity="0.3"></stop>
+      <stop offset="1" class="sun-stop" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-day`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="accent-stop" stop-opacity="0.14"></stop>
+      <stop offset="1" class="accent-stop" stop-opacity="0"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-path`} x1="0" x2="1">
+      <stop offset="0" class="accent-stop" stop-opacity="0.2"></stop>
+      <stop offset="1" class="accent-stop"></stop>
+    </linearGradient>
+  </defs>
+  <g class="stars">
+    {stars.map(([x, y, r, o]) => (
+      <circle cx={x} cy={y} r={r} opacity={o} />
+    ))}
+  </g>
+  {ring && (
+    <g class="ring">
+      <circle cx={CX} cy={HY} r="300" />
+      <circle cx={CX} cy={HY} r="240" />
+      {ticks.map(([x1, y1, x2, y2]) => (
+        <line x1={x1} y1={y1} x2={x2} y2={y2} />
+      ))}
+    </g>
+  )}
+  <path class="day-fill" d={`M${CX - RX} ${HY} A${RX} ${RY} 0 0 1 ${CX + RX} ${HY} Z`} fill={`url(#${id}-day)`}></path>
+  <path class="night" d={`M${CX + RX} ${HY} A${RX} ${RY_NIGHT} 0 0 1 ${CX - RX} ${HY}`}></path>
+  <path class="day" d={`M${CX - RX} ${HY} A${RX} ${RY} 0 0 1 ${CX + RX} ${HY}`}></path>
+  <path class="elapsed" d={`M${CX - RX} ${HY} A${RX} ${RY} 0 0 1 ${sunX} ${sunY}`} stroke={`url(#${id}-path)`}></path>
+  <line class="horizon" x1="0" y1={HY} x2="800" y2={HY}></line>
+  {live && <line class="alidade" x1={CX} y1={HY} x2={sunX} y2={sunY} />}
+  {/* A live dial marks the open window itself; a still one shows the example's. */}
+  {marks.map((m) => (
+    <g class:list={['mark', { now: !live && m.state === 'now' }]} data-key={m.key}>
+      <circle cx={m.x} cy={m.y} r="5" />
+      {labels && (
+        <text x={m.lx} y={m.ly} text-anchor={m.anchor} class="mark-name">
+          {m.name}
+        </text>
+      )}
+    </g>
+  ))}
+  {/* Where the sun is while it is below the horizon: a small ring on the night path. */}
+  {live && (
+    <g class="ghost" transform={`translate(${ghostX} ${ghostY})`}>
+      <circle class="hit" r="30" />
+      <circle r="6" />
+    </g>
+  )}
+  {live && (
+    <g class="moon" transform={`translate(${sunX} ${sunY})`}>
+      <g class="orb">
+        <circle class="hit" r="34" />
+        <circle class="earthshine" r="15" />
+        {/* the Sujoo crescent (Logo.astro), centred on the origin */}
+        <path d="M0 -16A16 16 0 1 0 15.61 3.51A13 13 0 1 1 0 -16Z" />
+      </g>
+    </g>
+  )}
+  <g class="sun" transform={`translate(${sunX} ${sunY})`}>
+    <g class="orb">
+      <circle r="42" fill={`url(#${id}-sun)`}></circle>
+      <circle class="disc" r="15"></circle>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .arc {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  /* --up is 1 while the sun is above the horizon. Without the script it follows the theme. */
+  .arc[data-live] {
+    --up: calc(1 - var(--night));
+  }
+
+  .stars {
+    fill: var(--arc-ink, var(--on-sky));
+    opacity: var(--arc-stars, var(--night));
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--arc-ink, var(--on-sky));
+    stroke-width: 1;
+    opacity: 0.14;
+  }
+
+  .night {
+    fill: none;
+    stroke: var(--arc-ink, var(--on-sky));
+    stroke-width: 1.5;
+    stroke-dasharray: 3 7;
+    opacity: 0.35;
+  }
+
+  .day {
+    fill: none;
+    stroke: var(--arc-ink, var(--on-sky));
+    stroke-width: 1.5;
+    opacity: 0.3;
+  }
+
+  .elapsed {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  .horizon,
+  .alidade {
+    stroke: var(--arc-ink, var(--on-sky));
+    stroke-width: 1;
+    opacity: 0.35;
+  }
+
+  .alidade {
+    stroke-dasharray: 2 6;
+  }
+
+  .mark circle {
+    fill: var(--arc-dot, var(--sky-2));
+    stroke: var(--arc-ink, var(--on-sky));
+    stroke-width: 2;
+    transition:
+      r var(--dur) var(--ease),
+      fill var(--dur) var(--ease),
+      stroke var(--dur) var(--ease);
+  }
+
+  .mark.now circle {
+    r: 7px;
+    fill: var(--arc-accent, var(--sky-accent));
+    stroke: var(--arc-accent, var(--sky-accent));
+  }
+
+  .mark-name {
+    fill: var(--arc-ink, var(--on-sky));
+    font: 600 18px var(--font-body);
+  }
+
+  /* the bodies: a crisp disc with a faint corona, never a blurred glow */
+  .orb {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sun .orb {
+    opacity: var(--up, 1);
+  }
+
+  .moon .orb,
+  .ghost {
+    opacity: calc(1 - var(--up));
+  }
+
+  .disc {
+    fill: var(--sun);
+  }
+
+  .moon {
+    fill: var(--moon);
+  }
+
+  .earthshine {
+    opacity: 0.12;
+  }
+
+  .ghost circle {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2;
+  }
+
+  .hit,
+  .ghost .hit {
+    fill: transparent;
+    stroke: none;
+  }
+
+  .sun-stop {
+    stop-color: var(--sun);
+  }
+
+  .accent-stop {
+    stop-color: var(--arc-accent, var(--sky-accent));
+  }
+
+  /* Once dial.ts runs, the body above the horizon (and the sun's ring below it) switches the theme on click. */
+  .is-live .sun,
+  .is-live .moon,
+  .is-live .ghost {
+    cursor: pointer;
+  }
+
+  .is-live[data-up='sun'] :is(.moon, .ghost),
+  .is-live[data-up='moon'] .sun {
+    pointer-events: none;
+  }
+
+  /* the drawing scales down on phones; keep its labels readable */
+  @media (max-width: 760px) {
+    .mark-name {
+      font-size: 26px;
+    }
+  }
+</style>

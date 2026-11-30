@@ -1,0 +1,351 @@
+---
+import DayArc from '../art/DayArc.astro';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import { SAMPLE_DAY } from '../../lib/sample-day';
+import { type CardCopy, cardLines } from '../../lib/sky';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const all = messages(locale);
+const t = all.hero;
+const copy: CardCopy = { ...t.card, names: all.prayers };
+// Without the script the theme picks the frame: the example afternoon in the light theme, the night after it in the dark theme.
+const frames = [cardLines(copy, SAMPLE_DAY.sunArc), cardLines(copy, SAMPLE_DAY.sunArc + 180)] as const;
+---
+
+<section class="hero live-sky on-sky gutter" data-sky>
+  <div class="container grid">
+    <div class="copy">
+      <h1 class="display">
+        {t.title} <em>{t.titleEm}</em>
+      </h1>
+      <p class="lead">{t.lead}</p>
+      <div class="ctas">
+        <a class="btn btn-xl btn-primary" href="#platforms">
+          {t.primary}
+        </a>
+        <a class="btn btn-xl btn-outline" href="#features">
+          {t.secondary}
+          <Icon name="arrow" />
+        </a>
+      </div>
+      <ul class="trust">
+        {t.trust.map((text) => (
+          <li>{text}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="art">
+      <DayArc id="hero-arc" locale={locale} label={t.artLabel} live="clock" />
+      <div class="reminder glass" aria-hidden="true" data-card={JSON.stringify(copy)}>
+        <div class="reminder-row">
+          <Logo size={34} />
+          <div>
+            {['reminder-title', 'muted'].map((kind, i) => (
+              <p class:list={['line', kind]} data-line>
+                <span class="by-day">{frames[0].lines[i]}</span>
+                <span class="by-night">{frames[1].lines[i]}</span>
+              </p>
+            ))}
+          </div>
+        </div>
+        <div class="reminder-actions">
+          <span class="btn btn-s btn-primary">
+            <Icon name="check" />
+            {t.card.prayed}
+          </span>
+          <span class="btn btn-s btn-tonal">{t.card.snooze}</span>
+        </div>
+      </div>
+    </div>
+    {/* The day's times, set as an instrument's scale. Left to right in every locale, like the sun's path above it. */}
+    <div class="times">
+      <ol class="scale" dir="ltr">
+        {SAMPLE_DAY.prayers.map((p) => (
+          <li class:list={{ aside: p.state === 'info' }} data-key={p.key}>
+            <span class="name">{all.prayers[p.key]}</span>
+            <span class="time tabular">{p.time}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="caption">{t.artCaption}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* pulls up under the 90px sticky nav (14 + 62 + 14) */
+    margin-block-start: calc(-90px - env(safe-area-inset-top, 0px));
+    /* the horizon colour of the live sky lives inside the bottom padding, so text only sits on its deep stops */
+    padding-block: calc(90px + env(safe-area-inset-top, 0px) + var(--s-9)) var(--s-10);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-7);
+  }
+
+  .copy {
+    display: grid;
+    align-content: center;
+    gap: var(--s-5);
+    min-inline-size: 0;
+  }
+
+  h1 {
+    font-size: var(--t-hero);
+  }
+
+  /* the second sentence takes its own line and the accent; a flat colour, never a gradient */
+  h1 em {
+    display: block;
+    color: var(--sky-accent);
+    font-style: normal;
+  }
+
+  .lead {
+    color: var(--on-sky-2);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-block-start: var(--s-2);
+  }
+
+  .trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin: 0;
+    padding: 0;
+    color: var(--on-sky-2);
+    font-size: var(--t-caption);
+    list-style: none;
+  }
+
+  .trust li + li {
+    padding-inline-start: var(--s-4);
+    border-inline-start: 1px solid color-mix(in srgb, var(--on-sky) 22%, transparent);
+  }
+
+  .art {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .times {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--s-3);
+    margin-block-start: var(--s-7);
+  }
+
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--on-sky) 24%, transparent);
+    list-style: none;
+  }
+
+  .scale li {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding-block-start: var(--s-5);
+  }
+
+  /* each time hangs from a tick on the rule; the open window gets the long gold one */
+  .scale li::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 10px;
+    background: color-mix(in srgb, var(--on-sky) 45%, transparent);
+    transition:
+      block-size var(--dur-slow) var(--ease-out),
+      background-color var(--dur) var(--ease);
+  }
+
+  .scale .name {
+    color: var(--on-sky-2);
+    font-size: var(--t-overline);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .scale .time {
+    font: 600 clamp(1.3rem, 2.3vw, 2.1rem) / 1.1 var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums; /* the font shorthand above resets it */
+    letter-spacing: -0.03em;
+    transition: color var(--dur) var(--ease);
+  }
+
+  /* sunrise ends Fajr; it is not a prayer */
+  .scale .aside .time {
+    color: var(--on-sky-2);
+    font-weight: 500;
+  }
+
+  .scale .now::before {
+    inline-size: 2px;
+    block-size: 18px;
+    background: var(--sky-accent);
+  }
+
+  .scale .now .time {
+    color: var(--sky-accent);
+  }
+
+  .caption {
+    margin: 0;
+    color: var(--on-sky-2);
+    font-size: var(--t-caption);
+  }
+
+  .reminder {
+    /* centred below the horizon, clear of the Sunrise, Fajr, Maghrib and Isha labels */
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -8%;
+    margin-inline: auto;
+    display: grid;
+    gap: var(--s-3);
+    inline-size: min(330px, 70%);
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-card);
+    color: var(--ink);
+    box-shadow: var(--shadow-float);
+  }
+
+  .reminder p {
+    margin: 0;
+  }
+
+  .reminder-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .reminder-row :global(.logo) {
+    color: var(--accent-ink);
+  }
+
+  .reminder-title {
+    font-weight: 600;
+  }
+
+  /* both frames share one cell; the theme shows one, and dial.ts then writes the live line over them */
+  .line {
+    display: grid;
+  }
+
+  .line span {
+    grid-area: 1 / 1;
+  }
+
+  .by-day {
+    opacity: calc(1 - var(--night));
+  }
+
+  .by-night {
+    opacity: var(--night);
+  }
+
+  .reminder-actions {
+    display: flex;
+    gap: var(--s-2);
+    transition: opacity var(--dur-slow) var(--ease);
+  }
+
+  /* between sunrise and Dhuhr there is nothing to mark or snooze */
+  .reminder[data-waiting] .reminder-actions {
+    opacity: 0.35;
+  }
+
+  /* the card is a light or dark surface inside the sky, so it uses the page accent, not the sky accent */
+  .reminder .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      padding-block: calc(90px + env(safe-area-inset-top, 0px) + var(--s-7)) var(--s-10);
+    }
+
+    /* the claims wrap here, and a rule at the start of a line would point at nothing */
+    .trust li + li {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+
+    .scale {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--s-5);
+    }
+
+    .reminder {
+      position: relative;
+      inset: auto;
+      inline-size: 100%;
+      margin-block-start: -3%; /* just under the Fajr and Isha labels */
+    }
+  }
+
+  /* The opening: copy and instrument rise into place. Pure CSS, so it needs no script and cannot hide content. */
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > *,
+    .art {
+      animation: hero-rise 0.9s var(--ease-out) both;
+    }
+
+    .copy > :nth-child(2) {
+      animation-delay: 70ms;
+    }
+
+    .copy > :nth-child(3) {
+      animation-delay: 140ms;
+    }
+
+    .copy > :nth-child(4),
+    .art {
+      animation-delay: 210ms;
+    }
+
+    .times {
+      animation: hero-rise 0.9s 320ms var(--ease-out) both;
+    }
+
+    @keyframes hero-rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+    }
+  }
+</style>

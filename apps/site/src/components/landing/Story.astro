@@ -1,0 +1,112 @@
+---
+import DayArc from '../art/DayArc.astro';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = messages(locale).story;
+---
+
+<section class="section gutter" id="story">
+  <div class="container grid">
+    <div class="copy" data-reveal>
+      <h2 class="display">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+      {/* A legend, as on an instrument's plate: the numeral, then what it counts. */}
+      <dl>
+        {t.facts.map((f) => (
+          <div>
+            <dt class="tabular">{f.value}</dt>
+            <dd>{f.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <figure class="art live-sky on-sky" data-sky data-reveal>
+      <DayArc id="story-arc" locale={locale} labels={false} live="scroll" />
+      <figcaption>{t.caption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--s-8);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  h2 {
+    font-size: var(--t-h2);
+  }
+
+  /* the one narrative paragraph of the page */
+  .lead {
+    max-inline-size: 34em;
+    color: var(--ink);
+    font-size: var(--t-title);
+  }
+
+  dl {
+    margin: var(--s-3) 0 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 3ch 1fr;
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  dt {
+    font: var(--display-weight) var(--t-title) / 1.2 var(--font-display);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--r-card);
+  }
+
+  .art :global(.arc) {
+    inline-size: 115%;
+    max-inline-size: none;
+  }
+
+  /* at the top of the plate, on the deepest stop of the sky: the horizon below warms as the sun sets */
+  figcaption {
+    position: absolute;
+    inset-inline-start: var(--s-5);
+    inset-block-start: var(--s-5);
+    color: var(--on-sky-2);
+    font-size: var(--t-caption);
+  }
+
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .art {
+      max-inline-size: 560px;
+    }
+  }
+</style>

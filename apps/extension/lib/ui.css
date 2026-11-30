@@ -1,0 +1,414 @@
+/*
+  "Night Glass" with the Round shape, the values of apps/site/src/styles/tokens.css.
+  shortcut: copied by hand and set in the system UI font; generate this file from one token source and bundle Sora and Inter.
+*/
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --line: #dce2ec;
+  --ink: #0a0f1c;
+  --ink-2: #4a5366;
+  --accent: #0a0f1c;
+  --on-accent: #f2c879;
+  --accent-ink: #7d5a12;
+  --glow: #d9a441;
+  --success: #096b5a;
+  --focus: #2850c8;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #05070d;
+    --surface: #0f1626;
+    --line: #202a40;
+    --ink: #f5f3ee;
+    --ink-2: #a9b1c3;
+    --accent: #f2c879;
+    --on-accent: #1a1204;
+    --accent-ink: #f2c879;
+    --glow: #f2c879;
+    --success: #5ed6c0;
+    --focus: #8db4ff;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    400 15px/1.4 Inter,
+    'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  /* times line up in a column */
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+.muted {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* buttons are pills, and flat in every state: hover and focus change colour only, never a shadow or a glow */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 36px;
+  padding-inline: 17px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease);
+}
+
+.btn:hover {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  background: color-mix(in oklab, var(--accent) 86%, var(--on-accent));
+}
+
+.btn:disabled {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink-2);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* popup: the Today view. Chrome grows a popup to its content, up to 600px tall. */
+.popup {
+  inline-size: 360px;
+}
+
+body:has(.popup) {
+  inline-size: 360px;
+  overflow-x: hidden;
+}
+
+.head {
+  padding: 20px 20px 18px;
+}
+
+.head h1 {
+  margin-block-start: 10px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.until {
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.head .muted.lead {
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.prayed-mark {
+  margin-inline-end: 4px;
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.note {
+  margin-block-start: 10px;
+  font-size: 13px;
+}
+
+/* lists are ruled rows with a hairline between them, never a card per row */
+.rows {
+  list-style: none;
+  border-block: 1px solid var(--line);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 20px;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--line);
+}
+
+.name,
+.state {
+  display: block;
+}
+
+.name,
+.time {
+  font-weight: 600;
+}
+
+.time {
+  font-size: 18px;
+}
+
+.state {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.prayed .state {
+  color: var(--success);
+}
+
+/* sunrise ends Fajr; it is not a prayer */
+.info .name,
+.info .time {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* the open window: one index bar on the reading-start edge, nothing else */
+.now::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: var(--glow);
+}
+
+.now .state {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.now.prayed .state {
+  color: var(--success);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+/* options page */
+.page,
+.fields {
+  display: grid;
+  gap: 24px;
+}
+
+.page {
+  max-inline-size: 520px;
+  margin-inline: auto;
+  padding: 32px 24px 48px;
+}
+
+.page h1 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.page h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > span,
+legend {
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+select {
+  block-size: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+input[type='text'],
+input[type='number'] {
+  block-size: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  inline-size: 100%;
+}
+
+.pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* office hours: blocks as ruled rows inside one bordered list */
+.blocks {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.block + .block {
+  border-block-start: 1px solid var(--line);
+}
+
+.block-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 32px;
+  min-inline-size: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day[aria-pressed='true'] {
+  border-width: 2px;
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+/* the editor panel, set slightly apart from the list it edits */
+.editor {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.problem {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.choice input {
+  accent-color: var(--accent);
+}
+
+.split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rule {
+  block-size: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--line);
+}

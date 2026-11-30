@@ -1,0 +1,406 @@
+---
+import Compass from '../art/Compass.astro';
+import Twilight from '../art/Twilight.astro';
+import Icon from '../Icon.astro';
+import { SAMPLE_DAY } from '../../lib/sample-day';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const all = messages(Astro.props.locale);
+const t = all.features;
+const [fajr, , dhuhr, asr] = SAMPLE_DAY.prayers;
+---
+
+<section class="section gutter" id="features">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <h2 class="display">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </div>
+    <div class="bento" data-reveal>
+      <article class="cell window" data-cell>
+        <h3>{t.window.title}</h3>
+        <p>{t.window.body}</p>
+        <div class="timeline tabular" aria-hidden="true" data-anim="window">
+          <span class="tl-label">
+            <span class="overline">{all.prayers.dhuhr}</span>
+            <span class="time">{dhuhr.time}</span>
+          </span>
+          <span class="tl-label tl-now">
+            <span class="overline">{t.window.now}</span>
+            <span class="time">13:30</span>
+          </span>
+          <span class="tl-label tl-end">
+            <span class="overline">{all.prayers.asr}</span>
+            <span class="time">{asr.time}</span>
+          </span>
+          <span class="track"></span>
+          <span class="fill"></span>
+          <span class="knob"></span>
+          <span class="snooze">
+            <span>+10</span>
+            <span>+20</span>
+            <span>+30</span>
+          </span>
+        </div>
+      </article>
+      <article class="cell offline" data-cell>
+        <h3>{t.offline.title}</h3>
+        <p>{t.offline.body}</p>
+        <div class="readout" aria-hidden="true">
+          <span class="overline">{all.prayers.fajr}</span>
+          <span class="reading tabular">{fajr.time}</span>
+        </div>
+      </article>
+      <article class="cell private" data-cell>
+        <h3>{t.private.title}</h3>
+        <p>{t.private.body}</p>
+        <p class="zero">
+          <span class="reading tabular">0</span>
+          <span class="muted">{t.private.caption}</span>
+        </p>
+      </article>
+      <article class="cell qibla sky on-sky" data-cell>
+        <h3>{t.qibla.title}</h3>
+        <p>{t.qibla.body}</p>
+        <span class="degrees tabular" aria-hidden="true">
+          {SAMPLE_DAY.qibla}°
+        </span>
+        <Compass bearing={SAMPLE_DAY.qibla} label={t.qibla.label} />
+      </article>
+      <article class="cell explain" data-cell>
+        <h3>{t.explain.title}</h3>
+        <p>{t.explain.body}</p>
+        <Twilight label={t.explain.label} horizon={t.explain.horizon} />
+      </article>
+      <article class="cell cities" data-cell>
+        <div>
+          <h3>{t.cities.title}</h3>
+          <p>{t.cities.body}</p>
+        </div>
+        <ul class="chips">
+          <li class="chip chip-selected">
+            <Icon name="pin" />
+            Lahore<b>{t.cities.home}</b>
+          </li>
+          {t.cities.list.map((city) => (
+            <li class="chip">{city}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* One engraved plate: the 1px gaps show the plate's line colour as hairlines between the cells. */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--line);
+  }
+
+  .cell {
+    --pad: var(--s-6);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-inline-size: 0;
+    min-block-size: 300px;
+    padding: var(--pad);
+    background: var(--surface);
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  /* touch has no hover to leave, so the tint would stick after a tap */
+  @media (hover: hover) {
+    .cell:hover {
+      background: color-mix(in srgb, var(--surface) 55%, var(--surface-sunken));
+    }
+
+    .cell.sky:hover {
+      background: color-mix(in srgb, var(--sky-2) 80%, var(--sky-3));
+    }
+  }
+
+  .cell.sky {
+    background: var(--sky-2);
+  }
+
+  h3 {
+    margin: 0;
+    font: var(--display-weight) var(--t-title) / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0;
+    max-inline-size: 46ch;
+    color: var(--ink-2);
+  }
+
+  .sky p {
+    color: var(--on-sky-2);
+  }
+
+  /* each cell's drawing rests on the bottom edge, never closer than this to the copy */
+  .cell > h3 + p {
+    margin-block-end: var(--s-4);
+  }
+
+  .timeline,
+  .readout,
+  .zero {
+    margin-block-start: auto;
+  }
+
+  .window {
+    grid-column: span 4;
+  }
+
+  .offline,
+  .private,
+  .qibla,
+  .explain {
+    grid-column: span 2;
+  }
+
+  .cities {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-5);
+    min-block-size: 0;
+  }
+
+  .cities div {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  /*
+    The reminder window as a ruled scale. Dhuhr 11:58 to Asr 14:36 is 158 minutes, so the 10-minute ticks are
+    6.329% apart and "now" (13:30) is 58.2% along. The rule is 60px down: times above it, snoozes below it.
+    Nothing here uses a CSS transform: scripts/motion.ts moves the fill, the index and the marks.
+  */
+  .timeline {
+    --rule: color-mix(in srgb, var(--ink) 30%, transparent);
+    position: relative;
+    block-size: 92px;
+  }
+
+  .tl-label,
+  .snooze span {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .tl-label {
+    inset-block-start: 0;
+  }
+
+  .tl-end {
+    inset-inline-end: 0;
+    align-items: flex-end;
+  }
+
+  /* a zero-width box at the mark: its content centres on the mark in both directions */
+  .tl-now,
+  .snooze span {
+    align-items: center;
+    inline-size: 0;
+  }
+
+  .tl-now {
+    inset-inline-start: 58.2%;
+  }
+
+  .time {
+    color: var(--ink);
+    font: 600 var(--t-title) / 1.1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .tl-now span {
+    color: var(--accent-ink);
+  }
+
+  .track {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 54px;
+    block-size: 7px;
+    border-block-end: 1px solid var(--rule);
+    /* the angle follows the reading direction, so the scale mirrors in RTL */
+    background: repeating-linear-gradient(calc(90deg * var(--dir)), var(--rule) 0 1px, transparent 1px 6.329%)
+      padding-box;
+  }
+
+  /* the window ends here */
+  .track::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: -1px;
+    inline-size: 1px;
+    block-size: 14px;
+    background: var(--ink);
+  }
+
+  .fill,
+  .knob {
+    position: absolute;
+    background: var(--glow);
+  }
+
+  .fill {
+    inset-inline-start: 0;
+    inset-block-start: 59px;
+    inline-size: 58.2%;
+    block-size: 2px;
+  }
+
+  .knob {
+    inset-inline-start: calc(58.2% - 1px);
+    inset-block-start: 46px;
+    inline-size: 2px;
+    block-size: 28px;
+  }
+
+  /* 10, 20 and 30 minutes after 13:30: every snooze ends before the window does */
+  .snooze span {
+    inset-block-start: 61px;
+    gap: 2px;
+    color: var(--accent-ink);
+    font-size: var(--t-caption);
+    font-weight: 600;
+  }
+
+  .snooze span::before {
+    content: '';
+    flex: none;
+    inline-size: 2px;
+    block-size: 10px;
+    background: var(--glow);
+  }
+
+  .snooze span:nth-child(1) {
+    inset-inline-start: 64.6%;
+  }
+
+  .snooze span:nth-child(2) {
+    inset-inline-start: 70.9%;
+  }
+
+  .snooze span:nth-child(3) {
+    inset-inline-start: 77.2%;
+  }
+
+  .readout {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .zero {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .reading {
+    color: var(--ink);
+    font: 600 clamp(2.75rem, 5vw, 4rem) / 1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+
+  .degrees {
+    position: absolute;
+    inset-block-start: var(--pad);
+    inset-inline-end: var(--pad);
+    font: var(--display-weight) 2rem/1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 1001px) {
+    .section-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--s-7);
+      /* the lead sits on the heading's last baseline; browsers without "last baseline" align the box ends */
+      align-items: end;
+      align-items: last baseline;
+      max-inline-size: none;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .window,
+    .cities {
+      grid-column: 1 / -1;
+    }
+
+    /* six chips in one row leave the copy beside them no room below this width */
+    .cities {
+      grid-template-columns: 1fr;
+    }
+
+    .offline,
+    .private,
+    .qibla,
+    .explain {
+      grid-column: span 1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .bento {
+      grid-template-columns: 1fr;
+    }
+
+    /* stacked, a cell is as tall as its content: a fixed minimum would leave a hole above each reading */
+    .cell {
+      --pad: var(--s-5);
+      min-block-size: 0;
+    }
+
+    .offline,
+    .private,
+    .qibla,
+    .explain {
+      grid-column: 1 / -1;
+    }
+
+    /* on a phone the marks are closer than their labels are wide, so the middle one drops a line */
+    .timeline {
+      block-size: 110px;
+    }
+
+    .snooze span:nth-child(2)::before {
+      block-size: 28px;
+    }
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import { coreVersion } from '@sujoo/core';
+import Logo from '../Logo.astro';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const all = messages(Astro.props.locale);
+const t = all.footer;
+---
+
+<footer class="footer gutter">
+  <div class="container">
+    <p class="note">{t.note}</p>
+    <div class="base">
+      <span class="brand">
+        <Logo size={24} />
+        Sujoo
+      </span>
+      <nav aria-label={t.label}>
+        <a class="link" href="#features">
+          {all.nav.features}
+        </a>
+        <a class="link" href="#platforms">
+          {all.nav.platforms}
+        </a>
+        <a class="link" href="#story">
+          {all.nav.story}
+        </a>
+        <a class="link" href="#community">
+          {all.nav.community}
+        </a>
+      </nav>
+      {/* set like a maker's plate */}
+      <p class="version overline tabular">
+        {t.core} {coreVersion()}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block-end: var(--s-7);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .note {
+    margin: 0;
+    padding-block: var(--s-7);
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-6);
+    padding-block-start: var(--s-5);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: var(--display-weight) 1.2rem var(--font-display);
+  }
+
+  .brand :global(.logo) {
+    color: var(--accent-ink);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-5);
+  }
+
+  /* the padding enlarges the tap target; the underline stays under the text */
+  nav a {
+    padding-block: var(--s-2);
+    background-origin: content-box;
+    color: var(--ink-2);
+  }
+
+  nav a:hover,
+  nav a:focus-visible {
+    color: var(--ink);
+  }
+
+  .version {
+    margin-inline-start: auto;
+  }
+</style>

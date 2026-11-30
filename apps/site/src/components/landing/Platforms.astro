@@ -1,0 +1,118 @@
+---
+import Icon from '../Icon.astro';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const t = messages(Astro.props.locale).platforms;
+---
+
+<section class="platforms gutter" id="platforms">
+  <div class="container">
+    <h2 class="display" data-reveal>
+      {t.title}
+    </h2>
+    {/* A ruled register: one row per platform, the columns shared by every row. */}
+    <ul>
+      {t.items.map((item) => (
+        <li data-reveal>
+          <Icon name={item.id} class="platform-icon" />
+          <h3>{item.name}</h3>
+          <p class="detail">{item.detail}</p>
+          <p class:list={['status', { planned: item.planned }]}>{item.status}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .platforms {
+    padding-block: var(--s-9);
+  }
+
+  h2 {
+    max-inline-size: 760px;
+    font-size: var(--t-h2);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 2fr) auto;
+    column-gap: var(--s-5);
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    row-gap: var(--s-1);
+    padding-block: var(--s-5);
+    border-block-start: 1px solid var(--line);
+  }
+
+  li:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  li :global(.platform-icon) {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--ink);
+  }
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    font: var(--display-weight) var(--t-title) / 1.2 var(--font-display);
+  }
+
+  .detail {
+    color: var(--ink-2);
+  }
+
+  /* the words carry the status; the dot only supports them */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--ink-2);
+    font-size: var(--t-caption);
+  }
+
+  .status::before {
+    content: '';
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border: 1px solid var(--glow);
+    border-radius: var(--r-control);
+    background: var(--glow);
+  }
+
+  .planned::before {
+    border-color: var(--ink-2);
+    background: none;
+  }
+
+  @media (max-width: 760px) {
+    ul {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--s-4);
+    }
+
+    .detail,
+    .status {
+      grid-column: 2;
+    }
+  }
+</style>

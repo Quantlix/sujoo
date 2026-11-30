@@ -1,0 +1,130 @@
+---
+// The prayer timeline row every app surface reuses (illustration; example times from SAMPLE_DAY).
+// A parent sets --row-pad to match its own side padding, so the hairlines and the index bar can run edge to edge.
+import Icon from './Icon.astro';
+import { SAMPLE_DAY } from '../lib/sample-day';
+import { messages } from '../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const t = messages(Astro.props.locale);
+const p = t.devices.phone;
+---
+
+<ul class="prayers tabular">
+  {SAMPLE_DAY.prayers.map((row) => (
+    <li class:list={['row', row.state]}>
+      <span>
+        <span class="name">{t.prayers[row.key]}</span>
+        {row.state === 'prayed' && (
+          <span class="state">
+            <Icon name="check" />
+            {p.prayed}
+          </span>
+        )}
+        {row.state === 'now' && <span class="state">{p.nowUntil}</span>}
+        {row.state === 'info' && <span class="state">{p.notPrayer}</span>}
+      </span>
+      <span class="when">
+        <span class="time">{row.time}</span>
+        {'hanafi' in row && (
+          <small>
+            {t.prayers.hanafi} {row.hanafi}
+          </small>
+        )}
+      </span>
+      {row.state === 'next' && <Icon name="bell" />}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .prayers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* name and time share a baseline; the third track holds the bell, so every time ends on the same edge */
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    align-items: baseline;
+    column-gap: var(--s-2);
+    padding: 5px var(--row-pad, var(--s-3));
+    line-height: 1.25;
+  }
+
+  .row + .row {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .row > :global(.ic) {
+    inline-size: 14px;
+    block-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .name,
+  .time,
+  small {
+    display: block;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .when {
+    text-align: end;
+  }
+
+  .time {
+    font: 600 1.15rem/1.2 var(--font-display);
+    /* the font shorthand resets what the tabular class on the list set */
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .state,
+  small {
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .state {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+  }
+
+  .prayed .state {
+    color: var(--success);
+  }
+
+  /* sunrise ends Fajr; it is not a prayer */
+  .info .name,
+  .info .time {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* the open window: one index bar on the reading-start edge, nothing else */
+  .now::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 2px;
+    background: var(--glow);
+  }
+
+  .now .state {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+</style>

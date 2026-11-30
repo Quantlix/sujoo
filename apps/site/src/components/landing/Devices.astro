@@ -1,0 +1,458 @@
+---
+import DayArc from '../art/DayArc.astro';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import PrayerList from '../PrayerList.astro';
+import { messages } from '../../i18n';
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const all = messages(locale);
+const t = all.devices;
+const p = t.phone;
+const tabIcons = ['sun', 'compass', 'calendar', 'gear'] as const;
+---
+
+<section id="devices" class="section band gutter">
+  <div class="container">
+    <div class="head" data-reveal>
+      <h2 class="display">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </div>
+
+    <div class="stage">
+      {t.items.map((item) => (
+        <figure class={item.id} data-reveal>
+          {item.id === 'android' && (
+            <div class="phones">
+              {[false, true].map((withSheet, i) => (
+                <div class="phone" role="img" aria-label={withSheet ? p.sheetLabel : p.label}>
+                  <div class="screen tabular" aria-hidden="true" data-anim={withSheet ? 'sheet' : undefined}>
+                    <span class="chip city">
+                      <Icon name="pin" />
+                      Lahore<b>{all.features.cities.home}</b>
+                    </span>
+                    <div class="count">
+                      <p class="muted">{p.next}</p>
+                      <p class="big">{p.countdown}</p>
+                      <p class="muted">{p.now}</p>
+                    </div>
+                    <div class="mini-arc">
+                      <DayArc id={`phone-arc-${i}`} locale={locale} labels={false} ring={false} />
+                    </div>
+                    <PrayerList locale={locale} />
+                    <div class="tabbar glass">
+                      {p.tabs.map((tab, j) => (
+                        <span class:list={{ on: j === 0 }}>
+                          <Icon name={tabIcons[j] ?? 'sun'} />
+                          {tab}
+                        </span>
+                      ))}
+                    </div>
+                    {withSheet && (
+                      <>
+                        <div class="scrim" />
+                        <div class="sheet-demo">
+                          <div class="grab" />
+                          <p class="sheet-title">{p.sheetTitle}</p>
+                          <p class="muted">{p.sheetBody}</p>
+                          <div class="options">
+                            {p.options.map((o, j) => (
+                              <span class:list={{ selected: j === 0 }}>{o}</span>
+                            ))}
+                          </div>
+                          <span class="btn btn-l btn-primary btn-block">{p.sheetPrimary}</span>
+                          <span class="btn btn-m btn-tonal btn-block">
+                            <Icon name="check" />
+                            {p.sheetSecondary}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {item.id === 'windows' && (
+            <div class="desk" role="img" aria-label={t.widget.label}>
+              <div class="widget glass tabular" aria-hidden="true">
+                <div class="split">
+                  <span class="brand">
+                    <Logo size={22} />
+                    Sujoo
+                  </span>
+                  <span class="state">{all.features.window.now}</span>
+                </div>
+                <p class="widget-big">{all.prayers.dhuhr}</p>
+                <p class="muted">{t.widget.next}</p>
+                <div class="actions">
+                  <span class="btn btn-s btn-primary">
+                    <Icon name="check" />
+                    {p.prayed}
+                  </span>
+                  <span class="btn btn-s btn-tonal">{all.hero.card.snooze}</span>
+                </div>
+              </div>
+              <div class="taskbar tabular" aria-hidden="true">
+                <span class="tray">
+                  <Logo size={16} />
+                  1:06
+                </span>
+                <span>13:30</span>
+              </div>
+            </div>
+          )}
+          {item.id === 'chrome' && (
+            <div role="img" aria-label={t.popup.label}>
+              <div class="toolbar" aria-hidden="true">
+                <Logo size={18} />
+              </div>
+              <div class="popup card" aria-hidden="true">
+                <div class="split">
+                  <span class="chip">
+                    <Icon name="pin" />
+                    Lahore
+                  </span>
+                  <span class="muted tabular">{t.popup.date}</span>
+                </div>
+                <PrayerList locale={locale} />
+              </div>
+            </div>
+          )}
+          <figcaption>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="note muted">{t.note}</p>
+  </div>
+</section>
+
+<style>
+  section {
+    --phone: 300px;
+    /* the head and the stage share this first column, so the lead lines up with the desktop figures */
+    --phones: calc(2 * var(--phone) + var(--s-5));
+  }
+
+  .head,
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, var(--phones)) minmax(0, 1fr);
+    gap: var(--s-7);
+  }
+
+  .head {
+    align-items: end;
+    row-gap: var(--s-4);
+    margin-block-end: var(--s-8);
+  }
+
+  h2 {
+    font-size: var(--t-h2);
+  }
+
+  .stage {
+    align-items: start;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  .android {
+    grid-row: span 2;
+  }
+
+  figcaption {
+    display: grid;
+    gap: var(--s-1);
+    margin-block-start: var(--s-4);
+  }
+
+  h3 {
+    margin: 0;
+    font: var(--display-weight) var(--t-title) / 1.2 var(--font-display);
+  }
+
+  figcaption p {
+    max-inline-size: 46ch;
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  /* Android: an outline around the screen, no invented hardware */
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+  }
+
+  .phone {
+    flex: none;
+    inline-size: var(--phone);
+    max-inline-size: 100%;
+    aspect-ratio: 340 / 700;
+  }
+
+  .screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    /* the bottom padding keeps the list clear of the floating tab bar */
+    padding: var(--s-4) 18px 84px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sheet);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  .screen :global(.prayers) {
+    --row-pad: 18px;
+    margin-inline: -18px;
+  }
+
+  .city {
+    align-self: start;
+    padding-inline: 12px 8px;
+  }
+
+  .count {
+    display: grid;
+    gap: var(--s-1);
+    margin-block-start: var(--s-3);
+    line-height: 1.3;
+  }
+
+  .count p,
+  .widget p,
+  .sheet-demo p {
+    margin: 0;
+  }
+
+  /* the countdown is the hero numeral of the screen */
+  .big {
+    font: 600 2.75rem/1 var(--font-display);
+    /* the font shorthand resets what the tabular class on the screen set */
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.04em;
+  }
+
+  .mini-arc {
+    --arc-ink: var(--ink);
+    --arc-ink-2: var(--ink-2);
+    --arc-accent: var(--glow);
+    --arc-dot: var(--bg);
+    --arc-stars: 0;
+    margin-block-start: var(--s-1);
+  }
+
+  .mini-arc :global(.arc) {
+    block-size: 108px;
+  }
+
+  .tabbar {
+    position: absolute;
+    inset: auto 14px 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px;
+    border-radius: var(--r-control);
+    box-shadow: var(--shadow-float);
+  }
+
+  .tabbar span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 0;
+    border-radius: var(--r-control);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .tabbar :global(.ic) {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+
+  .tabbar .on {
+    background: color-mix(in srgb, var(--glow) 18%, transparent);
+    color: var(--ink);
+  }
+
+  /* the bottom sheet over the dimmed screen; scripts/motion.ts slides it up, and this open state is the still frame */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--sky-1) 45%, transparent);
+  }
+
+  .sheet-demo {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: var(--s-3);
+    padding: 10px 18px var(--s-5);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    background: var(--surface);
+  }
+
+  .sheet-title {
+    font: var(--display-weight) var(--t-title) / 1.2 var(--font-display);
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-2);
+  }
+
+  .options span {
+    display: grid;
+    place-items: center;
+    block-size: 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    font-weight: 600;
+  }
+
+  .options .selected {
+    border-color: var(--glow);
+    box-shadow: inset 0 0 0 1px var(--glow);
+  }
+
+  /* Windows: the glass widget on a plain night wallpaper, above the tray */
+  .desk {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-block-size: 300px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: linear-gradient(180deg, var(--sky-1), var(--sky-2));
+  }
+
+  .widget {
+    display: grid;
+    gap: var(--s-3);
+    align-self: start;
+    justify-self: end;
+    inline-size: min(290px, 100% - 2 * var(--s-5));
+    margin: var(--s-5);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    color: var(--ink);
+    box-shadow: var(--shadow-float);
+  }
+
+  .split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font: var(--display-weight) 1rem var(--font-display);
+  }
+
+  .brand :global(.logo) {
+    color: var(--accent-ink);
+  }
+
+  .state {
+    color: var(--accent-ink);
+    font-size: var(--t-caption);
+    font-weight: 600;
+  }
+
+  .widget-big {
+    font: var(--display-weight) var(--t-h3) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .taskbar {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: var(--s-4);
+    block-size: 32px;
+    padding-inline: var(--s-4);
+    border-block-start: 1px solid color-mix(in srgb, var(--on-sky) 16%, transparent);
+    background: var(--sky-1);
+    color: var(--on-sky);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tray {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tray :global(.logo) {
+    color: var(--sky-accent);
+  }
+
+  /* Chrome: the toolbar's edge, the crescent that anchors the popup, and the popup itself */
+  .toolbar {
+    display: flex;
+    justify-content: end;
+    padding: 0 var(--s-3) var(--s-2);
+    border-block-end: 1px solid var(--line);
+    color: var(--accent-ink);
+  }
+
+  .popup {
+    inline-size: min(340px, 100%);
+    margin-block-start: var(--s-2);
+    margin-inline-start: auto;
+    padding-block-end: var(--s-2);
+    font-size: 15px;
+  }
+
+  .popup .split {
+    padding: var(--s-4) var(--s-4) var(--s-2);
+  }
+
+  .popup :global(.prayers) {
+    --row-pad: var(--s-4);
+  }
+
+  .note {
+    margin: var(--s-6) 0 0;
+  }
+
+  @media (max-width: 1000px) {
+    .head,
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .android {
+      grid-row: auto;
+    }
+  }
+</style>

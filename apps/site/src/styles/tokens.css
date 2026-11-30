@@ -1,0 +1,132 @@
+/*
+  Sujoo design tokens: "Night Glass" with the Round shape, picked by the owner on 2026-11-26.
+  Every text pair passes WCAG 2.2 AA (4.5:1 for text, 3:1 for UI and large text) in both themes.
+  The theme follows the system until the visitor picks one: scripts/theme.ts then sets data-theme on <html>.
+  shortcut: hand-written CSS; move the source to one token file that generates this one and the Compose theme.
+*/
+:root {
+  color-scheme: light;
+  /* 0 in the light theme (day sky, sun), 1 in the dark theme (night sky, moon). A live sky tweens it in between. */
+  --night: 0;
+
+  /* surfaces */
+  --bg: #f4f6fa;
+  --bg-band: #eaeef5;
+  --surface: #ffffff;
+  --surface-sunken: #eef1f6;
+  --line: #dce2ec;
+
+  /* text */
+  --ink: #0a0f1c;
+  --ink-2: #4a5366;
+
+  /* accent: --accent fills buttons, --accent-ink is accent-coloured text, --glow marks "now", progress and selection */
+  --accent: #0a0f1c;
+  --on-accent: #f2c879;
+  --accent-ink: #7d5a12;
+  --glow: #d9a441;
+  --success: #096b5a;
+  --warn: #a4441c;
+  --focus: #2850c8;
+  --sun: #ffd58a;
+  --moon: #e6eaf4;
+
+  /* night sky: the dark bands in both themes, and the live sky in the dark theme */
+  --sky-1: #05070d;
+  --sky-2: #0b1430;
+  --sky-3: #221e52;
+  --sky-4: #b8705c;
+  /* day sky (lapis): the live sky in the light theme. Text on it stays --on-sky, so it is as deep as the night. */
+  --day-1: #0a1838;
+  --day-2: #14306b;
+  --day-3: #1d4a94;
+  --day-4: #e3b074;
+  --on-sky: #ffffff;
+  --on-sky-2: #c4cad9;
+  --sky-accent: #f2c879;
+  --on-sky-accent: #1a1204;
+
+  /* type (the --font-* families come from the Astro fonts config) */
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 600;
+  --display-track: -0.035em;
+  --t-hero: clamp(2.5rem, 4.2vw, 4.25rem);
+  --t-h1: clamp(2.4rem, 4.6vw, 4rem);
+  --t-h2: clamp(1.9rem, 3.2vw, 2.9rem);
+  --t-h3: 1.6rem;
+  --t-title: 1.3rem;
+  --t-body-l: 1.1875rem;
+  --t-body: 1.0625rem;
+  --t-caption: 0.9rem;
+  --t-overline: 0.75rem;
+
+  /* space: 4-point scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --gutter: clamp(16px, 4vw, 48px);
+
+  /* shape: Round means pill controls with tight cards */
+  --r-control: 999px;
+  --r-card: 10px;
+  --r-sheet: 28px;
+
+  /* motion: --dur for state changes (hover, press), --dur-slow for things that travel */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 200ms;
+  --dur-slow: 600ms;
+
+  /* depth: hairlines first. Only what floats over other content casts a shadow, and never a coloured one. */
+  --shadow-float: 0 1px 2px rgb(5 7 13 / 0.08), 0 12px 28px -16px rgb(5 7 13 / 0.3);
+  --shadow-sheet: 0 -12px 40px -20px rgb(5 7 13 / 0.4);
+}
+
+/* Dark theme. The two blocks hold the same values: the first follows the system, the second a visitor's pick. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --night: 1;
+    --bg: #05070d;
+    --bg-band: #0a0f1c;
+    --surface: #0f1626;
+    --surface-sunken: #151e32;
+    --line: #202a40;
+    --ink: #f5f3ee;
+    --ink-2: #a9b1c3;
+    --accent: #f2c879;
+    --on-accent: #1a1204;
+    --accent-ink: #f2c879;
+    --glow: #f2c879;
+    --success: #5ed6c0;
+    --warn: #ffb38a;
+    --focus: #8db4ff;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --night: 1;
+  --bg: #05070d;
+  --bg-band: #0a0f1c;
+  --surface: #0f1626;
+  --surface-sunken: #151e32;
+  --line: #202a40;
+  --ink: #f5f3ee;
+  --ink-2: #a9b1c3;
+  --accent: #f2c879;
+  --on-accent: #1a1204;
+  --accent-ink: #f2c879;
+  --glow: #f2c879;
+  --success: #5ed6c0;
+  --warn: #ffb38a;
+  --focus: #8db4ff;
+}

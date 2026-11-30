@@ -1,0 +1,39 @@
+---
+import 'lenis/dist/lenis.css';
+import Base from '../../layouts/Base.astro';
+import Community from '../../components/landing/Community.astro';
+import Devices from '../../components/landing/Devices.astro';
+import Features from '../../components/landing/Features.astro';
+import Footer from '../../components/landing/Footer.astro';
+import Hero from '../../components/landing/Hero.astro';
+import Nav from '../../components/landing/Nav.astro';
+import Platforms from '../../components/landing/Platforms.astro';
+import Story from '../../components/landing/Story.astro';
+import { locales, messages } from '../../i18n';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params;
+const t = messages(locale);
+---
+
+<Base locale={locale} title={t.meta.title} description={t.meta.description}>
+  <Nav locale={locale} />
+  <main id="main">
+    <Hero locale={locale} />
+    <Platforms locale={locale} />
+    <Features locale={locale} />
+    <Devices locale={locale} />
+    <Story locale={locale} />
+    <Community locale={locale} />
+  </main>
+  <Footer locale={locale} />
+</Base>
+
+<script>
+  // The landing page's motion: the live dial, smooth scrolling, scroll animation. Other pages do not load it.
+  import '../../scripts/dial';
+  import '../../scripts/motion';
+</script>

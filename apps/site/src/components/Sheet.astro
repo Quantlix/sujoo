@@ -1,0 +1,39 @@
+---
+// A modal sheet: slides up from the bottom on phones, a centred dialog from 760px (global.css .sheet).
+// Open it with <button commandfor={id} command="show-modal">, close with command="close". No JS needed in
+// browsers with invoker commands; the script below fills in for older ones.
+// data-lenis-prevent keeps the smooth scroller (scripts/motion.ts) off the sheet, so it scrolls natively.
+interface Props {
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<dialog class="sheet" id={id} aria-label={label} closedby="any" data-lenis-prevent>
+  <div class="sheet-body">
+    <div class="grab" aria-hidden="true"></div>
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  const nativeCommands = 'commandForElement' in HTMLButtonElement.prototype;
+  const nativeClosedBy = 'closedBy' in HTMLDialogElement.prototype;
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    const button = nativeCommands ? null : target.closest('button[commandfor]');
+    const dialog = button && document.getElementById(button.getAttribute('commandfor') ?? '');
+    if (button && dialog instanceof HTMLDialogElement) {
+      if (button.getAttribute('command') === 'show-modal') dialog.showModal();
+      else dialog.close();
+      return;
+    }
+    // A click on the backdrop lands on the dialog itself (closedby="any" fallback).
+    if (!nativeClosedBy && target instanceof HTMLDialogElement && target.open) target.close();
+    // In-page links inside a sheet close it as they navigate.
+    target.closest('dialog a[href^="#"]')?.closest('dialog')?.close();
+  });
+</script>

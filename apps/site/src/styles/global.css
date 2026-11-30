@@ -1,0 +1,452 @@
+/* Base and shared primitives. Component-specific styles live in each component. Logical properties throughout, so RTL works. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 1 or -1: lets a transform follow the reading direction, which transforms cannot do by themselves */
+  --dir: 1;
+  /* the colour at the top of the live sky, for the bands that sit above it */
+  --sky-top: color-mix(in oklab, var(--sky-1) calc(var(--night) * 100%), var(--day-1));
+  scroll-behavior: smooth;
+  scroll-padding-block-start: 96px;
+}
+
+html[dir='rtl'] {
+  --dir: -1;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* paints the phone's top safe-area band under the sticky nav */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  block-size: env(safe-area-inset-top, 0px);
+  z-index: 30;
+  background: var(--sky-top);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-inline-size: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: var(--s-4);
+  inset-block-start: -100px;
+  z-index: 100;
+  padding: var(--s-3) var(--s-5);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.skip:focus {
+  inset-block-start: calc(var(--s-4) + env(safe-area-inset-top, 0px));
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* layout */
+.gutter {
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+.container {
+  max-inline-size: 1240px;
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--s-10);
+}
+
+.section.band {
+  background: var(--bg-band);
+}
+
+.section-head {
+  display: grid;
+  gap: var(--s-4);
+  max-inline-size: 760px;
+  margin-block-end: var(--s-8);
+}
+
+.section-head h2 {
+  font-size: var(--t-h1);
+}
+
+/* type */
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-track);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.overline {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-overline);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lead {
+  margin: 0;
+  max-inline-size: 58ch;
+  color: var(--ink-2);
+  font-size: var(--t-body-l);
+}
+
+.muted {
+  color: var(--ink-2);
+  font-size: var(--t-caption);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* a text link whose underline draws in from the reading-start edge */
+.link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition:
+    background-size var(--dur-slow) var(--ease-out),
+    color var(--dur) var(--ease);
+}
+
+html[dir='rtl'] .link {
+  background-position-x: 100%;
+}
+
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* icons */
+.ic {
+  flex: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* buttons: sizes s 36, m 44, l 52, xl 60. Flat: no shadow and no glow, in any state. */
+.btn {
+  --h: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  block-size: var(--h);
+  padding-inline: calc(var(--h) * 0.48);
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  font: 600 1rem/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.btn .ic {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+a.btn:hover .ic {
+  transform: translateX(calc(4px * var(--dir)));
+}
+
+a.btn:active,
+button.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-s {
+  --h: 36px;
+  font-size: 0.875rem;
+}
+
+.btn-m {
+  --h: 44px;
+}
+
+.btn-l {
+  --h: 52px;
+  font-size: 1.0625rem;
+}
+
+.btn-xl {
+  --h: 60px;
+  font-size: 1.125rem;
+}
+
+.btn-icon {
+  inline-size: var(--h);
+  padding: 0;
+}
+
+.btn-block {
+  inline-size: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+a.btn-primary:hover,
+button.btn-primary:hover {
+  background: color-mix(in oklab, var(--accent) 86%, var(--on-accent));
+}
+
+.btn-tonal {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
+.btn-outline {
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  background: transparent;
+  color: var(--ink);
+}
+
+a.btn-tonal:hover,
+button.btn-tonal:hover,
+a.btn-outline:hover,
+button.btn-outline:hover {
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+/* on the sky the primary is gold in both themes */
+.on-sky {
+  color: var(--on-sky);
+}
+
+.on-sky .btn-primary {
+  background: var(--sky-accent);
+  color: var(--on-sky-accent);
+}
+
+.on-sky a.btn-primary:hover,
+.on-sky button.btn-primary:hover {
+  background: color-mix(in oklab, var(--sky-accent) 86%, var(--on-sky));
+}
+
+.on-sky .btn-outline {
+  border-color: color-mix(in srgb, var(--on-sky) 30%, transparent);
+  color: var(--on-sky);
+}
+
+.on-sky a.btn-outline:hover,
+.on-sky button.btn-outline:hover {
+  border-color: color-mix(in srgb, var(--on-sky) 55%, transparent);
+  background: color-mix(in srgb, var(--on-sky) 10%, transparent);
+}
+
+/* a dark band: flat night in both themes */
+.sky {
+  background: var(--sky-2);
+}
+
+/*
+  The live sky behind an instrument: day (lapis) in the light theme, night in the dark theme.
+  scripts/dial.ts moves --night and --low with the sun, so the sky darkens as it sets and the horizon warms.
+*/
+.live-sky {
+  --low: 0.3;
+  --sky-a: color-mix(in oklab, var(--sky-1) calc(var(--night) * 100%), var(--day-1));
+  --sky-b: color-mix(in oklab, var(--sky-2) calc(var(--night) * 100%), var(--day-2));
+  --sky-c: color-mix(in oklab, var(--sky-3) calc(var(--night) * 100%), var(--day-3));
+  --sky-horizon: color-mix(in oklab, var(--sky-4) calc(var(--night) * 100%), var(--day-4));
+  background:
+    linear-gradient(
+      180deg,
+      transparent calc(100% - 112px),
+      color-mix(in oklab, var(--sky-horizon) calc(var(--low) * 75%), transparent)
+    ),
+    linear-gradient(180deg, var(--sky-a), var(--sky-b) 60%, var(--sky-c));
+}
+
+/* chips: a pill is for something you can press; status is caption text */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip-selected {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.chip b {
+  padding: 2px 8px;
+  border-radius: var(--r-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* glass and cards. Glass is for what floats over a sky or a wallpaper: the nav bar, the tab bar, the widget card. */
+.glass {
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+/* bottom sheet on phones, centred dialog from 760px */
+.sheet {
+  inline-size: 100%;
+  max-inline-size: 560px;
+  max-block-size: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheet::backdrop {
+  background: rgb(5 7 13 / 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.sheet-body {
+  display: grid;
+  gap: var(--s-4);
+  padding: 12px max(24px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px))
+    max(24px, env(safe-area-inset-left, 0px));
+}
+
+.grab {
+  justify-self: center;
+  inline-size: 44px;
+  block-size: 5px;
+  margin-block-end: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+@media (min-width: 760px) {
+  .sheet {
+    margin: auto;
+    border-radius: var(--r-card);
+  }
+
+  .sheet .grab {
+    display: none;
+  }
+
+  .sheet-body {
+    padding: var(--s-6);
+  }
+}
+
+@media (max-width: 760px) {
+  .section {
+    padding-block: var(--s-9);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-up 0.35s var(--ease);
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  /* While scripts/theme.ts switches theme, colours ease across the whole page instead of snapping. */
+  .theme-anim,
+  .theme-anim *,
+  .theme-anim *::before,
+  .theme-anim *::after {
+    transition:
+      background-color var(--dur-slow) var(--ease),
+      border-color var(--dur-slow) var(--ease),
+      color var(--dur-slow) var(--ease),
+      fill var(--dur-slow) var(--ease),
+      stroke var(--dur-slow) var(--ease) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

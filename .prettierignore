@@ -1,0 +1,10 @@
+docs/
+spikes/
+.claude/
+pnpm-lock.yaml
+gradle/kotlin-js-store/
+**/dist/
+**/.output/
+**/.wxt/
+**/.astro/
+**/build/

@@ -1,0 +1,94 @@
+---
+// Language chooser and the home page's x-default target. No IP or cookie redirects.
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { messages } from '../i18n';
+
+const t = messages('en');
+const upcoming = [
+  { lang: 'ur', dir: 'rtl', name: 'اردو' },
+  { lang: 'ar', dir: 'rtl', name: 'العربية' },
+] as const;
+---
+
+<Base locale="en" title="Sujoo" description={t.meta.description}>
+  <main id="main" class="chooser live-sky on-sky gutter">
+    <div class="panel">
+      <Logo size={56} />
+      <h1 class="display">{t.chooser.title}</h1>
+      <ul>
+        <li>
+          <a class="btn btn-xl btn-primary btn-block" href="/en/" hreflang="en">
+            English
+            <Icon name="arrow" />
+          </a>
+        </li>
+        {/* Not yet pressable, so not shaped like buttons: ruled rows. */}
+        {upcoming.map((l) => (
+          <li class="soon">
+            <span class="name" lang={l.lang} dir={l.dir}>
+              {l.name}
+            </span>
+            <span class="when">{t.chooser.soon}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .chooser {
+    display: grid;
+    place-items: center;
+    min-block-size: 100dvh;
+    /* the live sky's horizon colour lives inside the bottom padding, so text only sits on its deep stops */
+    padding-block: var(--s-8) var(--s-10);
+  }
+
+  .panel {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-6);
+    inline-size: min(420px, 100%);
+    text-align: center;
+  }
+
+  .panel :global(.logo) {
+    color: var(--sun);
+  }
+
+  h1 {
+    font-size: var(--t-h2);
+  }
+
+  ul {
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li:first-child {
+    margin-block-end: var(--s-5);
+  }
+
+  .soon {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-block-start: 1px solid color-mix(in srgb, var(--on-sky) 16%, transparent);
+  }
+
+  .name {
+    font-size: var(--t-title);
+  }
+
+  .when {
+    color: var(--on-sky-2);
+    font-size: var(--t-caption);
+  }
+</style>
