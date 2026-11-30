@@ -49,6 +49,25 @@ On Windows use `gradlew.bat`. Requirements:
 | Workflow                            | Runs on                                          | Does                                                                                                        |
 | ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`          | every pull request and push to `main`            | ktlint and core tests, then web lint, type checks and builds, the Android release build and the Windows MSI |
-| `.github/workflows/deploy-site.yml` | push to `main` touching the site or core, manual | builds `apps/site` with the core and deploys it to Vercel as prebuilt static output                         |
+| `.github/workflows/release.yml`     | a pushed `vMAJOR.MINOR.PATCH` tag                | runs `ci.yml` with packaging, publishes the GitHub Release, then redeploys the site                         |
+| `.github/workflows/deploy-site.yml` | push to `main` touching the site or core, manual | builds `apps/site` with the latest release's installer and deploys it to Vercel as prebuilt static output   |
 
 The site deploy needs the `VERCEL_TOKEN` secret and the `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` variables. Pull-request workflows never get secrets.
+
+## Releasing
+
+One version covers every platform. Tag a commit on `main` and push the tag:
+
+```sh
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+`release.yml` then:
+
+1. checks the version against the MSI limits: MAJOR 1–255, MINOR 0–255, PATCH 0–65535
+2. runs the full CI and packages the Windows MSI and the Chrome extension zip at that version
+3. publishes the GitHub Release with both files, `SHA256SUMS.txt` and `release.json`
+4. redeploys the site, which serves the installer from `/downloads/` and shows its download button
+
+The Chrome zip is ready to upload to the Chrome Web Store; until the listing exists, the site shows Chrome as coming. Every later site deploy carries the latest release, so a site change never drops the download.

@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Written by the deploy workflow from the latest GitHub Release
+src/data/

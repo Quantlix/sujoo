@@ -71,11 +71,16 @@ export default {
         id: 'chrome' as const,
         name: 'Chrome',
         detail: 'The next prayer from any tab',
-        status: 'In development',
+        status: 'Coming to the Chrome Web Store',
         planned: false,
       },
       { id: 'ios' as const, name: 'iOS', detail: 'After the first release', status: 'Planned', planned: true },
     ],
+    // {version}, {size} and {platform} are filled in from the latest release.
+    download: 'Download',
+    downloadLabel: 'Download Sujoo {version} for {platform}',
+    downloadMeta: 'Version {version} · {size} MB',
+    notes: 'Sujoo {version}: release notes and checksums',
   },
   features: {
     title: 'Precise like an instrument. Quiet like a friend.',

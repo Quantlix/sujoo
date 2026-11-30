@@ -1,12 +1,19 @@
 # Gradle first, then web, Android and Windows. No secrets in PR workflows.
-# Not yet here: a `changes` path filter,
-# copy lint, network silence, Playwright and Lighthouse.
+# release.yml calls this with a version: the same jobs then also package the MSI and the Chrome zip,
+# so a release ships exactly what CI tested.
+# Not yet here: a `changes` path filter, copy lint, network silence, Playwright and Lighthouse.
 name: ci
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      version:
+        description: Release version (MAJOR.MINOR.PATCH), validated by the caller
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -46,6 +53,20 @@ jobs:
       - run: pnpm lint
       - run: pnpm check
       - run: pnpm -r build
+      - name: Package the extension
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        # WXT takes the manifest version from package.json.
+        run: |
+          node -e 'const fs = require("fs"), f = "apps/extension/package.json", p = JSON.parse(fs.readFileSync(f)); p.version = process.env.VERSION; fs.writeFileSync(f, JSON.stringify(p, null, 2) + "\n")'
+          pnpm --filter @sujoo/extension zip
+      - if: inputs.version
+        uses: actions/upload-artifact@v7
+        with:
+          name: extension
+          path: apps/extension/.output/*-chrome.zip
+          if-no-files-found: error
 
   android:
     needs: gradle
@@ -70,4 +91,16 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
       # Compose installers can't be cross-built. The desktop tests render the shared screens, so they run here too.
-      - run: ./gradlew :apps:desktop:jvmTest :apps:desktop:packageMsi
+      - name: Test and package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $tasks = @(':apps:desktop:jvmTest', ':apps:desktop:packageMsi')
+          if ($env:VERSION) { $tasks += "-Psujoo.version=$env:VERSION" }
+          ./gradlew @tasks
+      - if: inputs.version
+        uses: actions/upload-artifact@v7
+        with:
+          name: msi
+          path: apps/desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error

@@ -1,6 +1,8 @@
 # Deploys apps/site to Vercel (Quantlix team, project sujoo).
 # The site links the core's Kotlin/JS package, which needs the JDK, so it is built here and uploaded
 # prebuilt through the Build Output API; Vercel never builds. Secrets stay out of PR workflows.
+# Every deploy carries the latest release: the site serves its installer and draws the download buttons
+# from its release.json, so a site-only change never drops the downloads. release.yml calls this after publishing.
 name: deploy-site
 
 on:
@@ -17,6 +19,7 @@ on:
       - pnpm-lock.yaml
       - .github/workflows/deploy-site.yml
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -43,6 +46,18 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Fetch the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern release.json --pattern '*.msi' --dir release 2> gh-error.txt; then
+            mkdir -p apps/site/src/data && cp release/release.json apps/site/src/data/release.json
+          elif grep -q 'release not found' gh-error.txt; then
+            echo "::notice::No release yet: the site shows its platforms without downloads."
+          else
+            cat gh-error.txt
+            exit 1
+          fi
       - run: pnpm --filter @sujoo/site build
       - name: Deploy to Vercel
         env:
@@ -53,5 +68,6 @@ jobs:
         run: |
           mkdir -p .vercel/output
           cp -r apps/site/dist .vercel/output/static
+          if [ -d release ]; then mkdir -p .vercel/output/static/downloads && cp release/*.msi .vercel/output/static/downloads/; fi
           echo '{"version":3}' > .vercel/output/config.json
           pnpm dlx vercel@56.5.0 deploy --prebuilt --prod --token "$VERCEL_TOKEN"

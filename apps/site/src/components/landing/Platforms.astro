@@ -6,7 +6,28 @@ interface Props {
   locale: string;
 }
 
+interface Asset {
+  file: string;
+  size: number;
+  sha256: string;
+}
+
+/** The latest GitHub Release, written here by the deploy workflow. Absent in local builds, so every row shows its status. */
+interface Release {
+  version: string;
+  notes: string;
+  windows?: Asset;
+}
+
+const [release] = Object.values(
+  import.meta.glob<Release>('../../data/release.json', { eager: true, import: 'default' }),
+);
 const t = messages(Astro.props.locale).platforms;
+
+// The deploy workflow serves each installer from /downloads/ on this site.
+const download = (id: string) => (id === 'windows' ? release?.windows : undefined);
+const fill = (text: string, values: Record<string, string>) =>
+  text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 ---
 
 <section class="platforms gutter" id="platforms">
@@ -16,15 +37,42 @@ const t = messages(Astro.props.locale).platforms;
     </h2>
     {/* A ruled register: one row per platform, the columns shared by every row. */}
     <ul>
-      {t.items.map((item) => (
-        <li data-reveal>
-          <Icon name={item.id} class="platform-icon" />
-          <h3>{item.name}</h3>
-          <p class="detail">{item.detail}</p>
-          <p class:list={['status', { planned: item.planned }]}>{item.status}</p>
-        </li>
-      ))}
+      {t.items.map((item) => {
+        const asset = download(item.id);
+        return (
+          <li data-reveal>
+            <Icon name={item.id} class="platform-icon" />
+            <h3>{item.name}</h3>
+            <p class="detail">{item.detail}</p>
+            {release && asset ? (
+              <div class="get">
+                <a
+                  class="btn btn-m btn-primary"
+                  href={`/downloads/${asset.file}`}
+                  download
+                  aria-label={fill(t.downloadLabel, { version: release.version, platform: item.name })}
+                >
+                  <Icon name="download" />
+                  {t.download}
+                </a>
+                <p class="meta">
+                  {fill(t.downloadMeta, { version: release.version, size: String(Math.round(asset.size / 1e6)) })}
+                </p>
+              </div>
+            ) : (
+              <p class:list={['status', { planned: item.planned }]}>{item.status}</p>
+            )}
+          </li>
+        );
+      })}
     </ul>
+    {release && (
+      <p class="release" data-reveal>
+        <a class="link" href={release.notes}>
+          {fill(t.notes, { version: release.version })}
+        </a>
+      </p>
+    )}
   </div>
 </section>
 
@@ -104,6 +152,22 @@ const t = messages(Astro.props.locale).platforms;
     background: none;
   }
 
+  .get {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-1);
+  }
+
+  .meta {
+    color: var(--ink-2);
+    font-size: var(--t-caption);
+  }
+
+  .release {
+    margin-block-start: var(--s-5);
+    font-size: var(--t-caption);
+  }
+
   @media (max-width: 760px) {
     ul {
       grid-template-columns: auto minmax(0, 1fr);
@@ -111,8 +175,13 @@ const t = messages(Astro.props.locale).platforms;
     }
 
     .detail,
-    .status {
+    .status,
+    .get {
       grid-column: 2;
+    }
+
+    .get {
+      margin-block-start: var(--s-2);
     }
   }
 </style>

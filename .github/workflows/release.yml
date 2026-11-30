@@ -1,0 +1,78 @@
+# Push a tag vMAJOR.MINOR.PATCH on main to release every platform at that version:
+# validate the version, run the full CI with packaging, publish the GitHub Release, then redeploy the site
+# so its download buttons point at the new installer.
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - id: check
+        env:
+          TAG: ${{ github.ref_name }}
+        # MSI is the strictest consumer: MAJOR 1-255, MINOR 0-255, PATCH 0-65535 (Chrome allows 0-65535 per part).
+        run: |
+          v=${TAG#v}
+          if [[ ! $v =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] \
+            || ((BASH_REMATCH[1] < 1 || BASH_REMATCH[1] > 255 || BASH_REMATCH[2] > 255 || BASH_REMATCH[3] > 65535)); then
+            echo "::error::$TAG is not a valid release: use vMAJOR.MINOR.PATCH with MAJOR 1-255, MINOR 0-255, PATCH 0-65535 (MSI limits)."
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Name the assets and write checksums
+        run: |
+          mkdir release
+          cp artifacts/msi/*.msi "release/Sujoo-$VERSION-windows-x64.msi"
+          cp artifacts/extension/*-chrome.zip "release/Sujoo-$VERSION-chrome.zip"
+          cd release
+          sha256sum -- *.msi *.zip > SHA256SUMS.txt
+          msi="Sujoo-$VERSION-windows-x64.msi"
+          # What the site reads to draw its download buttons (deploy-site.yml).
+          jq -n --arg version "$VERSION" --arg notes "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION" \
+            --arg file "$msi" --argjson size "$(stat -c %s "$msi")" --arg sha256 "$(sha256sum "$msi" | cut -d' ' -f1)" \
+            '{version: $version, notes: $notes, windows: {file: $file, size: $size, sha256: $sha256}}' > release.json
+          cat SHA256SUMS.txt release.json
+      - name: Publish the GitHub Release
+        # Idempotent, so a re-run after a later failure only refreshes the assets.
+        run: |
+          tag="v$VERSION"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sujoo $VERSION" --generate-notes
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release/*
+
+  site:
+    needs: publish
+    uses: ./.github/workflows/deploy-site.yml
+    secrets: inherit
