@@ -1,0 +1,73 @@
+# Gradle first, then web, Android and Windows. No secrets in PR workflows.
+# Not yet here: a `changes` path filter,
+# copy lint, network silence, Playwright and Lighthouse.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gradle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew ktlintCheck :shared:core:allTests :shared:client:jvmTest :shared:core:jsNodeProductionLibraryDistribution
+      - uses: actions/upload-artifact@v7
+        with:
+          name: core-js
+          path: shared/core/build/dist/js/productionLibrary
+
+  web:
+    needs: gradle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The web apps link to this path; they never build the core themselves.
+      - uses: actions/download-artifact@v8
+        with:
+          name: core-js
+          path: shared/core/build/dist/js/productionLibrary
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm check
+      - run: pnpm -r build
+
+  android:
+    needs: gradle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :apps:android:assembleRelease
+
+  windows:
+    needs: gradle
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      # Compose installers can't be cross-built. The desktop tests render the shared screens, so they run here too.
+      - run: ./gradlew :apps:desktop:jvmTest :apps:desktop:packageMsi
