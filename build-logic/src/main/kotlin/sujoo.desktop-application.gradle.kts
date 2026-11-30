@@ -19,13 +19,16 @@ compose.desktop {
             targetFormats(TargetFormat.Msi)
             packageName = "Sujoo"
             vendor = "Quantlix"
-            // MSI rejects a 0 major version; real versioning comes with releases.
-            packageVersion = "1.0.0"
+            // The release workflow passes -Psujoo.version from the tag. MSI rejects a 0 major version.
+            packageVersion = providers.gradleProperty("sujoo.version").getOrElse("1.0.0")
             windows {
                 // Per user, so nothing runs elevated (toasts from an elevated process fail silently), with a Start menu entry.
                 perUserInstall = true
                 menu = true
                 menuGroup = "Sujoo"
+                // Never change: Windows matches it to upgrade an installed Sujoo in place instead of installing a second copy.
+                upgradeUuid = "1162d40f-60fc-416e-ba2e-5b290d436ec8"
+                iconFile.set(project.file("packaging/icon.ico"))
             }
         }
     }
