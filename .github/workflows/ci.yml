@@ -66,6 +66,7 @@ jobs:
         with:
           name: extension
           path: apps/extension/.output/*-chrome.zip
+          include-hidden-files: true # WXT writes to .output/, which upload-artifact skips by default
           if-no-files-found: error
 
   android:
